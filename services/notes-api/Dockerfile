@@ -7,7 +7,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py entrypoint.sh .
+COPY app.py entrypoint.sh ./
 
 # Files copied into the image must be readable by the nobody user (the
 # container runs as nobody, see below), but copied files can carry
