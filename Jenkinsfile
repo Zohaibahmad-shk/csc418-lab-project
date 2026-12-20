@@ -102,7 +102,6 @@ pipeline {
             docker push $DOCKERHUB_USER/csc418-lab-users:latest
             docker push $DOCKERHUB_USER/csc418-lab-db:$IMAGE_TAG
             docker push $DOCKERHUB_USER/csc418-lab-db:latest
-            docker logout
           '''
         }
       }
