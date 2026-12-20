@@ -227,7 +227,18 @@ pipeline {
           GRAFANA_URL=$(minikube service labnotes-grafana --url | head -n 1)
           echo "Prometheus: $PROM_URL"
           echo "Grafana: $GRAFANA_URL"
+          # Both servers take a few seconds to serve HTTP after the
+          # deployment reports available, so wait (up to 60s) for each
+          # health endpoint instead of failing on a single curl.
+          for _ in $(seq 1 30); do
+            curl -sf "$PROM_URL/-/healthy" >/dev/null 2>&1 && break
+            sleep 2
+          done
           curl -sf "$PROM_URL/-/healthy"
+          for _ in $(seq 1 30); do
+            curl -sf "$GRAFANA_URL/api/health" >/dev/null 2>&1 && break
+            sleep 2
+          done
           curl -sf "$GRAFANA_URL/api/health"
 
           WEB_URL=$(cat web-url.txt)
