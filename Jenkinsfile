@@ -231,7 +231,7 @@ pipeline {
         sleep time: 5, unit: 'MINUTES'
         sh '''
           kubectl delete -f k8s-deploy/ --ignore-not-found || true
-          kubectl delete -f monitoring/ --ignore-not-found || true
+          for f in monitoring/*.yaml; do kubectl delete -f "$f" --ignore-not-found || true; done
           docker rm -f labproject-test-selenium labproject-test-web \
             labproject-test-notes labproject-test-users labproject-test-db 2>/dev/null || true
           docker rmi labnotes-web:test labnotes-api:test labnotes-users:test labnotes-db:test 2>/dev/null || true
