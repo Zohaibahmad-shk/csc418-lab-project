@@ -76,6 +76,12 @@ pipeline {
           venv/bin/pip install --quiet -r services/notes-api/requirements.txt
           venv/bin/pip install --quiet -r services/users-api/requirements.txt
           mkdir -p test-results
+          # Drop any JUnit file left by the previous build: the junit
+          # step below records test-results/*.xml, and a stale
+          # functional-junit.xml from a failed earlier build would be
+          # counted as this build's failures (that is what marked
+          # build #10 UNSTABLE even though all its tests passed).
+          rm -f test-results/*.xml
           (cd services/notes-api && ../../venv/bin/python -m pytest tests/ -v --junitxml=../../test-results/notes-junit.xml)
           (cd services/users-api && ../../venv/bin/python -m pytest tests/ -v --junitxml=../../test-results/users-junit.xml)
           (cd services/web && ../../venv/bin/python -m pytest tests/ -v --junitxml=../../test-results/web-junit.xml)
