@@ -184,6 +184,10 @@ pipeline {
           curl -sf "$WEB_URL/health"
 
           # --- Rolling update: deploy web v2 (different APP_VERSION badge).
+          # The Deployment manifest hardcodes APP_VERSION=v1 as a container
+          # env var, which overrides the image's baked-in value, so the
+          # version only changes when the env is updated too.
+          kubectl set env deployment/labnotes-web APP_VERSION=v2
           docker build --build-arg APP_VERSION=v2 \
             -t $DOCKERHUB_USER/csc418-lab-web:v2 services/web
           docker push $DOCKERHUB_USER/csc418-lab-web:v2
@@ -195,6 +199,14 @@ pipeline {
           echo "HTTP codes seen during the rollout:"
           cat rollout-availability.txt
           echo
+          # The last old pod terminates as the rollout finishes, so the
+          # service can be briefly unreachable right after "successfully
+          # rolled out". Wait (up to 60s) for the new pods to answer
+          # instead of failing on a single curl.
+          for _ in $(seq 1 30); do
+            curl -sf "$WEB_URL/" >/dev/null 2>&1 && break
+            sleep 2
+          done
           curl -sf "$WEB_URL/"
         '''
         archiveArtifacts artifacts: 'hpa-*.txt,top-after-load.txt,load-hpa.log,rollout-availability.txt,web-url.txt', allowEmptyArchive: true
