@@ -57,8 +57,11 @@ docker run -d --name labproject-test-web --network "$NETWORK" \
   "$WEB_IMAGE"
 
 echo "Waiting for the web service to answer..."
+# /health answers HTTP 200 even when a downstream service is down
+# (status "degraded"), so wait until it reports "ok" — both APIs
+# reachable — before running the tests against it.
 for _ in $(seq 1 30); do
-  curl -sf "http://localhost:$WEB_PORT/health" >/dev/null 2>&1 && break
+  curl -sf "http://localhost:$WEB_PORT/health" | grep -q '"status":"ok"' && break
   sleep 2
 done
 curl -sf "http://localhost:$WEB_PORT/health"

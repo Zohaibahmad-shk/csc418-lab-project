@@ -39,5 +39,13 @@ else:
     raise SystemExit("Database was not reachable in time")
 PYEOF
 
+# Create the tables and seed the default user once, before gunicorn forks
+# its workers. Each worker calls create_app(), and two workers racing
+# db.create_all() (and the zohaib seed insert) on a fresh database crash
+# with a UniqueViolation (one wins, the other dies and gunicorn shuts the
+# service down). After this one-shot init, the workers' create_all() is a
+# no-op and the seed finds zohaib already there.
+python -c "from app import create_app; create_app()"
+
 # Start the application server (app factory, so gunicorn calls create_app()).
 exec python -m gunicorn --bind 0.0.0.0:8002 --workers 2 "app:create_app()"
