@@ -199,7 +199,7 @@ pipeline {
       steps {
         echo 'Deploying Prometheus and Grafana, then load-testing.'
         sh '''
-          kubectl apply -f monitoring/*.yaml
+          for f in monitoring/*.yaml; do kubectl apply -f "$f"; done
           kubectl wait --for=condition=available --timeout=300s deployment/labnotes-prometheus
           kubectl wait --for=condition=available --timeout=300s deployment/labnotes-grafana
           kubectl get pods -l app=labnotes-prometheus
