@@ -1,0 +1,47 @@
+# LabNotes database server - Deployment (single replica)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labnotes-db
+  labels:
+    app: labnotes-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: labnotes-db
+  template:
+    metadata:
+      labels:
+        app: labnotes-db
+    spec:
+      containers:
+        - name: postgres
+          image: YOUR_DOCKERHUB_USERNAME/csc418-lab-db:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "labnotes"
+            - name: POSTGRES_DB
+              value: "labnotes"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: labnotes-db-secret
+                  key: password
+          volumeMounts:
+            - name: labnotes-db-data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: labnotes-db-data
+          persistentVolumeClaim:
+            claimName: labnotes-db-pvc

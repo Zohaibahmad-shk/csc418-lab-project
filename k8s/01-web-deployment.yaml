@@ -1,0 +1,51 @@
+# LabNotes web frontend - Deployment (CSC418 Lab Project)
+# Flask UI + API gateway. Talks to notes-api and users-api over HTTP
+# through their ClusterIP Services (DNS names labnotes-api, labusers-api).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labnotes-web
+  labels:
+    app: labnotes-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: labnotes-web
+  template:
+    metadata:
+      labels:
+        app: labnotes-web
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "5000"
+    spec:
+      containers:
+        - name: labnotes-web
+          image: YOUR_DOCKERHUB_USERNAME/csc418-lab-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: PLATFORM_LABEL
+              value: "Minikube - Kubernetes"
+            - name: APP_VERSION
+              value: "v1"
+            - name: NOTES_API_URL
+              value: "http://labnotes-api:8001"
+            - name: USERS_API_URL
+              value: "http://labusers-api:8002"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5

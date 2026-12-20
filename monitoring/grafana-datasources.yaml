@@ -1,0 +1,16 @@
+# Grafana datasource provisioning: Prometheus (CSC418 Lab Project)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: labnotes-grafana-datasources
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://labnotes-prometheus:9090
+        isDefault: true
+        editable: true

@@ -1,0 +1,15 @@
+# LabNotes database - Persistent Volume (1Gi, hostPath on the node)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: labnotes-db-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /data/labproject-db
+    type: DirectoryOrCreate

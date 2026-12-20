@@ -1,0 +1,12 @@
+# LabNotes database - Persistent Volume Claim (binds to labnotes-db-pv)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: labnotes-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi

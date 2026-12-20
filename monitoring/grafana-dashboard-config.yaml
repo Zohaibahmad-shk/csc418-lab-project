@@ -1,0 +1,19 @@
+# Grafana dashboard provisioning (CSC418 Lab Project)
+# Loads every dashboard JSON found in /etc/grafana/dashboards.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: labnotes-grafana-dashboard-provider
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: 'LabNotes'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 10
+        allowUiUpdates: true
+        options:
+          path: /etc/grafana/dashboards

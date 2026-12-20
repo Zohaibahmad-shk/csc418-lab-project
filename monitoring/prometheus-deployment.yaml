@@ -1,0 +1,46 @@
+# Prometheus server - Deployment (CSC418 Lab Project)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labnotes-prometheus
+  labels:
+    app: labnotes-prometheus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: labnotes-prometheus
+  template:
+    metadata:
+      labels:
+        app: labnotes-prometheus
+    spec:
+      serviceAccountName: labnotes-prometheus
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.53.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --web.enable-lifecycle
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+            - name: data
+              mountPath: /prometheus
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: config
+          configMap:
+            name: labnotes-prometheus-config
+        - name: data
+          emptyDir: {}

@@ -1,0 +1,14 @@
+# LabNotes notes-api - Service (ClusterIP, internal only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: labnotes-api
+  labels:
+    app: labnotes-api
+spec:
+  type: ClusterIP
+  selector:
+    app: labnotes-api
+  ports:
+    - port: 8001
+      targetPort: 8001

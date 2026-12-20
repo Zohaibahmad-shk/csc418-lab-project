@@ -1,0 +1,59 @@
+# Grafana server - Deployment (CSC418 Lab Project)
+# The datasource (Prometheus) and the LabNotes dashboard are loaded
+# automatically from the provisioning ConfigMaps at start-up.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labnotes-grafana
+  labels:
+    app: labnotes-grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: labnotes-grafana
+  template:
+    metadata:
+      labels:
+        app: labnotes-grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: "admin"
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: labnotes-grafana-secret
+                  key: admin-password
+            - name: GF_PATHS_PROVISIONING
+              value: "/etc/grafana/provisioning"
+          volumeMounts:
+            - name: datasources
+              mountPath: /etc/grafana/provisioning/datasources
+            - name: dashboards-provider
+              mountPath: /etc/grafana/provisioning/dashboards
+            - name: dashboards
+              mountPath: /etc/grafana/dashboards
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: datasources
+          configMap:
+            name: labnotes-grafana-datasources
+        - name: dashboards-provider
+          configMap:
+            name: labnotes-grafana-dashboard-provider
+        - name: dashboards
+          configMap:
+            name: labnotes-grafana-dashboard

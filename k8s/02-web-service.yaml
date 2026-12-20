@@ -1,0 +1,15 @@
+# LabNotes web frontend - Service (NodePort, the only public entry point)
+apiVersion: v1
+kind: Service
+metadata:
+  name: labnotes-web
+  labels:
+    app: labnotes-web
+spec:
+  type: NodePort
+  selector:
+    app: labnotes-web
+  ports:
+    - port: 80
+      targetPort: 5000
+      nodePort: 30300

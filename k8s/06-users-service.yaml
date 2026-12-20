@@ -1,0 +1,14 @@
+# LabNotes users-api - Service (ClusterIP, internal only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: labusers-api
+  labels:
+    app: labusers-api
+spec:
+  type: ClusterIP
+  selector:
+    app: labusers-api
+  ports:
+    - port: 8002
+      targetPort: 8002

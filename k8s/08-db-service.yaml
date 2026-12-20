@@ -1,0 +1,14 @@
+# LabNotes database server - Service (ClusterIP, internal only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: labnotes-db
+  labels:
+    app: labnotes-db
+spec:
+  type: ClusterIP
+  selector:
+    app: labnotes-db
+  ports:
+    - port: 5432
+      targetPort: 5432

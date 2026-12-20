@@ -1,0 +1,29 @@
+# Prometheus RBAC (CSC418 Lab Project)
+# Prometheus needs read access to nodes, pods, services and endpoints
+# for service discovery and the cAdvisor scrape.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: labnotes-prometheus
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: labnotes-prometheus
+rules:
+  - apiGroups: [""]
+    resources: [nodes, nodes/metrics, nodes/proxy, pods, services, endpoints]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: labnotes-prometheus
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: labnotes-prometheus
+subjects:
+  - kind: ServiceAccount
+    name: labnotes-prometheus
+    namespace: default

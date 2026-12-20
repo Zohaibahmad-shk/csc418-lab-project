@@ -1,0 +1,55 @@
+# Prometheus scrape configuration (CSC418 Lab Project)
+# Scrapes the three LabNotes services on their /metrics endpoints
+# (found by pod annotations and by static service DNS names), plus
+# container CPU/memory from the kubelet cAdvisor endpoint.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: labnotes-prometheus-config
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+      # LabNotes services, by static DNS name (ClusterIP Services).
+      - job_name: 'labnotes-services'
+        static_configs:
+          - targets:
+              - 'labnotes-web:5000'
+              - 'labnotes-api:8001'
+              - 'labusers-api:8002'
+      # Any pod annotated prometheus.io/scrape=true (the three
+      # LabNotes Deployments carry these annotations).
+      - job_name: 'kubernetes-pods'
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+      # Container CPU/memory from cAdvisor, through the API server proxy.
+      - job_name: 'kubernetes-nodes-cadvisor'
+        scheme: https
+        tls_config:
+          insecure_skip_verify: true
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+          - role: node
+        relabel_configs:
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+          - source_labels: [__meta_kubernetes_node_name]
+            regex: (.+)
+            target_label: __metrics_path__
+            replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
