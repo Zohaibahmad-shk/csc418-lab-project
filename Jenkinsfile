@@ -21,7 +21,7 @@ pipeline {
 
   environment {
     // TODO: replace with your DockerHub username before the first run.
-    DOCKERHUB_USER = 'YOUR_DOCKERHUB_USERNAME'
+    DOCKERHUB_USER = 'zohaibahmadtariq'
     IMAGE_TAG = "${env.BUILD_NUMBER}"
     WEB_URL = ''
   }

@@ -7,10 +7,10 @@ Kubernetes on Minikube, and Prometheus + Grafana monitoring.
 - Student: **Zohaib Ahmad Tariq — FA23-BCT-054**
 - Course: CSC418 DevOps for Cloud Computing, COMSATS University Islamabad
 - GitHub: https://github.com/Zohaibahmad-shk/csc418-lab-project
-- DockerHub images: `YOUR_DOCKERHUB_USERNAME/csc418-lab-web`,
+- DockerHub images: `zohaibahmadtariq/csc418-lab-web`,
   `csc418-lab-notes`, `csc418-lab-users`, `csc418-lab-db`
-  (replace `YOUR_DOCKERHUB_USERNAME` in `Jenkinsfile` and in the
-  `k8s/` manifests with your DockerHub username before the first run)
+  (the `Jenkinsfile` sets `DOCKERHUB_USER = 'zohaibahmadtariq'`; the
+  pipeline substitutes it into the `k8s/` manifests at deploy time)
 
 ## Architecture
 
@@ -119,19 +119,18 @@ Docker 29.1.3, instance i-07d731270e06161a3). One-time setup:
    Definition: Pipeline script from SCM, SCM: Git,
    Repository URL: https://github.com/Zohaibahmad-shk/csc418-lab-project.git,
    Branch: `*/main`, Script Path: `Jenkinsfile`.
-3. **Webhook** — in the GitHub repository: Settings → Webhooks → Add,
-   Payload URL: `http://<EC2-PUBLIC-IP>:8080/github-webhook/`,
-   Content type: application/json, events: Just the push event.
-   (Requires a GitHub personal access token with repo scope stored in
-   Jenkins as a username/password credential for the SCM checkout if
-   the repository is private; the repository is public.)
+3. **Webhook** — already configured on the GitHub repository
+   (Settings → Webhooks): Payload URL
+   `http://16.176.216.69:8080/github-webhook/`, Content type:
+   application/json, events: Just the push event. (The repository is
+   public, so no SCM credential is needed for checkout.)
 4. **DockerHub credential** — Manage Jenkins → Credentials → System →
    Global: username/password credential with ID `dockerhub-credentials`
    (your DockerHub username and a DockerHub access token as password).
-5. **DockerHub username** — replace `YOUR_DOCKERHUB_USERNAME` in
-   `Jenkinsfile` (environment block) with your DockerHub username.
-   The pipeline substitutes the same value into the `k8s/` manifests
-   at deploy time, so the manifests stay generic in the repository.
+5. **DockerHub username** — already set to `zohaibahmadtariq` in the
+   `Jenkinsfile` (environment block). The pipeline substitutes the
+   same value into the `k8s/` manifests at deploy time, so the
+   manifests stay generic in the repository.
 6. **Minikube on the EC2 host** — the pipeline starts Minikube itself
    (`minikube start --driver=docker --memory=4096 --cpus=2`) if it is
    not already running, and enables the metrics-server addon for HPA.
@@ -204,8 +203,10 @@ Docker 29.1.3, instance i-07d731270e06161a3). One-time setup:
   `monitoring/grafana-secret.yaml` are **example values for this lab
   assignment only**, base64-encoded as Kubernetes requires. They are
   not real credentials.
-- `YOUR_DOCKERHUB_USERNAME` is a placeholder, not a real account.
-  Replace it before running the pipeline.
+- `YOUR_DOCKERHUB_USERNAME` in the `k8s/` manifests is a placeholder;
+  the pipeline substitutes the `DOCKERHUB_USER` value from the
+  `Jenkinsfile` (currently `zohaibahmadtariq`) into a deploy copy at
+  deploy time.
 - All containers run as the non-root `nobody` user. Files copied into
   the images are made world-readable in the Dockerfiles
   (`chmod -R a+rX /app`) because files copied from a project folder
