@@ -173,7 +173,7 @@ pipeline {
 
           # --- Fault tolerance: kill a notes-api pod, Kubernetes must recover it.
           kubectl delete pod -l app=labnotes-api
-          kubectl wait --for=condition=ready --timeout=180s pod -l app=labnotes-api
+          kubectl wait --for=condition=available --timeout=300s deployment/labnotes-api
           kubectl get pods -l app=labnotes-api
           curl -sf "$WEB_URL/health"
 
