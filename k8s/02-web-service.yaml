@@ -1,4 +1,9 @@
 # LabNotes web frontend - Service (NodePort, the only public entry point)
+# Port 5000 ("metrics") was added 2026-12-21: Prometheus scrapes the
+# static target labnotes-web:5000, but the Service exposed only port 80,
+# so the scrape blackholed and timed out after 10s (target DOWN).
+# Adding the metrics port makes ClusterIP:5000 route to the pods.
+# nodePort 30771 was auto-assigned by Kubernetes on the live cluster.
 apiVersion: v1
 kind: Service
 metadata:
@@ -10,6 +15,11 @@ spec:
   selector:
     app: labnotes-web
   ports:
-    - port: 80
+    - name: http
+      port: 80
       targetPort: 5000
       nodePort: 30300
+    - name: metrics
+      port: 5000
+      targetPort: 5000
+      nodePort: 30771
